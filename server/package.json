@@ -1,0 +1,17 @@
+{
+  "name": "flipoff-server",
+  "version": "0.1.0",
+  "description": "FlipOff media server: drives split-flap displays (Apple TV, browsers) on your local network.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "flipoff-server": "bin/flipoff-server.js"
+  },
+  "scripts": {
+    "start": "node bin/flipoff-server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

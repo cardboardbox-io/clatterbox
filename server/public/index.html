@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipOff Server</title>
+  <link rel="stylesheet" href="admin/admin.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>FlipOff<span>.</span></h1>
+      <p id="server-name" class="muted"></p>
+    </div>
+    <a class="button ghost" href="/display/" target="_blank">Open web display ↗</a>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <h2>Now showing</h2>
+        <span id="now-source" class="pill"></span>
+      </div>
+      <div id="now-board" class="mini-board"></div>
+      <div class="row">
+        <button data-action="prev">◀ Previous</button>
+        <button id="pause-btn" data-action="pause">❚❚ Pause</button>
+        <button data-action="next">Next ▶</button>
+        <button id="clear-btn" class="ghost" data-action="clear" hidden>Return to playlist</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Show a message now</h2>
+      <form id="show-form">
+        <textarea id="show-text" rows="3" placeholder="DINNER IS READY" required></textarea>
+        <div id="show-preview" class="mini-board small"></div>
+        <div class="row">
+          <label>For
+            <select id="show-duration">
+              <option value="30">30 seconds</option>
+              <option value="60" selected>1 minute</option>
+              <option value="300">5 minutes</option>
+              <option value="900">15 minutes</option>
+              <option value="3600">1 hour</option>
+              <option value="0">Until cleared</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">Show now</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Playlist</h2>
+        <span class="muted">Messages rotate on every display. Use new lines to break lines; long lines wrap.</span>
+      </div>
+      <ol id="messages" class="messages"></ol>
+      <form id="add-form" class="add">
+        <textarea id="add-text" rows="3" placeholder="New message…" required></textarea>
+        <button type="submit" class="primary">Add to playlist</button>
+      </form>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <h2>Board settings</h2>
+        <form id="config-form" class="settings">
+          <label>Columns <input type="number" name="cols" required></label>
+          <label>Rows <input type="number" name="rows" required></label>
+          <label>Seconds per message <input type="number" name="intervalSec" required></label>
+          <button type="submit">Save</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Connected displays</h2>
+        <ul id="displays" class="displays"></ul>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="admin/admin.js"></script>
+</body>
+</html>

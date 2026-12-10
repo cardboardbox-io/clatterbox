@@ -1,0 +1,121 @@
+:root {
+  --bg: #111;
+  --card: #1b1b1b;
+  --line: #2c2c2c;
+  --text: #f2f2f2;
+  --muted: #8a8a8a;
+  --accent: #00ff7f;
+  --danger: #ff4d00;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+
+header {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+h1 span { color: var(--accent); }
+h2 { margin: 0 0 12px; font-size: 17px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 12px 20px 60px; display: grid; gap: 16px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.card-head h2 { margin: 0; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .split { grid-template-columns: 1fr; } }
+
+.muted { color: var(--muted); margin: 0; font-size: 13px; }
+
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+
+button, .button, select, input, textarea {
+  font: inherit;
+  color: var(--text);
+  background: #262626;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+button, .button { cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #303030; }
+button.primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+button.ghost, .button.ghost { background: transparent; }
+button.danger { color: var(--danger); }
+button.icon { padding: 4px 10px; }
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  text-transform: uppercase;
+}
+
+.pill { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: #262626; color: var(--muted); }
+.pill.override { background: #ff4d0033; color: #ffb38a; }
+.pill.paused { background: #ffcc0033; color: #ffe38a; }
+
+/* Small rendering of the split-flap grid */
+.mini-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 2px;
+  background: #0a0a0a;
+  padding: 10px;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.mini-board.small { margin-top: 8px; }
+.mini-board:empty { display: none; }
+.mini-board div {
+  aspect-ratio: 1;
+  background: #222;
+  border-radius: 2px;
+  color: #fff;
+  font: 700 clamp(8px, 1.6vw, 16px)/1 'Helvetica Neue', Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mini-board.overflow { outline: 1px solid var(--danger); }
+
+.messages { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.message { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.message.disabled textarea { opacity: 0.45; }
+.message.current { border-color: var(--accent); }
+.message .tools { display: flex; flex-direction: column; gap: 6px; }
+.message .tools label { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+
+.add { display: grid; gap: 8px; justify-items: start; }
+
+.settings { display: grid; gap: 10px; justify-items: start; }
+.settings label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.settings input { width: 120px; }
+
+.displays { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.displays li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #333; padding: 10px 18px; border-radius: 8px;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+}
+.toast.visible { opacity: 1; }
+.toast.error { background: #5a1a00; }

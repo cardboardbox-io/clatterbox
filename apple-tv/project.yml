@@ -1,0 +1,36 @@
+# Generate the Xcode project with XcodeGen:  brew install xcodegen && xcodegen
+name: FlipOffTV
+options:
+  bundleIdPrefix: com.example.flipoff   # change to your own reverse-DNS prefix
+  deploymentTarget:
+    tvOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  FlipOffTV:
+    type: application
+    platform: tvOS
+    sources:
+      - path: FlipOffTV
+    info:
+      path: FlipOffTV/Info.plist
+      properties:
+        CFBundleDisplayName: FlipOff
+        UIUserInterfaceStyle: Dark
+        # Discovering the Mac mini server over Bonjour needs local network permission.
+        NSLocalNetworkUsageDescription: FlipOff looks for your FlipOff server on the local network.
+        NSBonjourServices:
+          - _flipoff._tcp
+        # The server speaks plain HTTP on your LAN.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.flipoff.tv
+        TARGETED_DEVICE_FAMILY: "3"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""   # set your Apple Developer Team ID, or pick it in Xcode

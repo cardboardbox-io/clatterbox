@@ -1,86 +1,106 @@
 # FlipOff.
 
-**Turn any TV into a retro split-flap display.** The classic flip-board look, without the $3,500 hardware. And it's free.
+**Turn any TV into a retro split-flap display**, now with a native Apple TV app and a
+home server you run on your Mac mini, the way Plex works.
 
 ![FlipOff Screenshot](screenshot.png)
 
-## What is this?
+```
+ ┌──────────────────────────┐        Bonjour (_flipoff._tcp)        ┌───────────────────┐
+ │  Mac mini                │ ◀────────── discovery ─────────────── │  Apple TV app     │
+ │  FlipOff server (Node)   │ ─── live frames (Server-Sent Events) ▶│  (SwiftUI, tvOS)  │
+ │  • message playlist      │ ◀──── next / prev / pause (REST) ──── │                   │
+ │  • admin web page        │                                       └───────────────────┘
+ │  • web display           │ ─── same frames ────────────────────▶  any browser /display/
+ └──────────────────────────┘
+```
 
-FlipOff is a free, open-source web app that emulates a classic mechanical split-flap (flip-board) airport terminal display — the kind you'd see at train stations and airports. It runs full-screen in any browser, turning a TV or large monitor into a beautiful retro display.
+The **server** decides what the board shows and pushes it to every display, so all the TVs in
+the house flip in sync. Edit the playlist or push a one-off message ("DINNER IS READY") from any
+phone or laptop browser.
 
-No accounts. No subscriptions. No $199 fee. Just open `index.html` and go.
+## Repository layout
 
-## Features
+| Path | What it is |
+|------|------------|
+| [`server/`](server/) | Node.js server for the Mac mini. No dependencies. REST API, event stream, admin UI, Bonjour advertising, launchd installer. |
+| [`server/public/display/`](server/public/display/) | The original FlipOff web board, now driven by the server. |
+| [`apple-tv/`](apple-tv/) | Native tvOS app (SwiftUI). Native split-flap renderer, Bonjour discovery, Siri Remote control. |
+| [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | The HTTP/SSE protocol, for writing more clients. |
 
-- Realistic split-flap animation with colorful scramble transitions
-- Authentic mechanical clacking sound (recorded from a real split-flap display)
-- Auto-rotating inspirational quotes
-- Fullscreen TV mode (press `F`)
-- Keyboard controls for manual navigation
-- Works offline — zero external dependencies
-- Responsive from mobile to 4K displays
-- Pure vanilla HTML/CSS/JS — no frameworks, no build tools, no npm
+## 1. Run the server on your Mac mini
 
-## Quick Start
-
-1. Clone the repo
-2. Open `index.html` in a browser (or serve with any static file server)
-3. Click anywhere to enable audio
-4. Press `F` for fullscreen TV mode
+Requires Node.js 20+ (`brew install node`).
 
 ```bash
-# Or serve locally:
-python3 -m http.server 8080
-# Then open http://localhost:8080
+cd server
+npm start            # try it in the foreground
+npm test             # run the test suite
 ```
 
-## Keyboard Shortcuts
+Open the **admin page** at `http://<mac-mini-ip>:7676/`. The address is printed at startup.
 
-| Key | Action |
-|-----|--------|
-| `Enter` / `Space` | Next message |
-| `Arrow Left` | Previous message |
-| `Arrow Right` | Next message |
-| `F` | Toggle fullscreen |
-| `M` | Toggle mute |
-| `Escape` | Exit fullscreen |
+To run it permanently in the background (starts at login, restarts on crash, like Plex Media Server):
 
-## How It Works
-
-Each tile on the board is an independent element that can animate through a scramble sequence (rapid random characters with colored backgrounds) before settling on the final character. Only tiles whose content changes between messages animate — just like a real mechanical board.
-
-The sound is a single recorded audio clip of a real split-flap transition, played once per message change to perfectly sync with the visual animation.
-
-## File Structure
-
-```
-flipoff/
-  index.html           — Single-page app
-  css/
-    reset.css          — CSS reset
-    layout.css         — Page layout (header, hero, board)
-    board.css          — Board container and accent bars
-    tile.css           — Tile styling and 3D flip animation
-    responsive.css     — Media queries for all screen sizes
-  js/
-    main.js            — Entry point and UI wiring
-    Board.js           — Grid manager and transition orchestration
-    Tile.js            — Individual tile animation logic
-    SoundEngine.js     — Audio playback with Web Audio API
-    MessageRotator.js  — Quote rotation timer
-    KeyboardController.js — Keyboard shortcut handling
-    constants.js       — Configuration (grid size, colors, quotes)
-    flapAudio.js       — Embedded audio data (base64)
+```bash
+./server/macos/install.sh            # install and start
+./server/macos/install.sh uninstall  # remove
 ```
 
-## Customization
+Logs go to `~/Library/Logs/FlipOff/server.log`. Messages and settings are kept in
+`~/Library/Application Support/FlipOff/flipoff.json`.
 
-Edit `js/constants.js` to change:
-- **Messages**: Add your own quotes or text
-- **Grid size**: Adjust `GRID_COLS` and `GRID_ROWS`
-- **Timing**: Tweak `SCRAMBLE_DURATION`, `STAGGER_DELAY`, etc.
-- **Colors**: Modify `SCRAMBLE_COLORS` and `ACCENT_COLORS`
+> For it to run unattended, enable automatic login on the Mac mini (System Settings ▸ Users & Groups),
+> since this is a per-user LaunchAgent. If macOS asks whether `node` may accept incoming network
+> connections, click **Allow**.
+
+| Environment variable | Default | Purpose |
+|----------------------|---------|---------|
+| `FLIPOFF_PORT` | `7676` | HTTP port |
+| `FLIPOFF_NAME` | `FlipOff on <hostname>` | Name shown on the Apple TV |
+| `FLIPOFF_DATA_DIR` | `~/Library/Application Support/FlipOff` | Where data is stored |
+| `FLIPOFF_BONJOUR` | `1` | Set to `0` to disable network discovery |
+| `FLIPOFF_HOST` | `0.0.0.0` | Interface to listen on |
+
+## 2. Build the Apple TV app
+
+Requires a Mac with Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```bash
+brew install xcodegen
+cd apple-tv
+xcodegen               # generates FlipOffTV.xcodeproj from project.yml
+open FlipOffTV.xcodeproj
+```
+
+In Xcode, choose your team under *Signing & Capabilities* and change the bundle identifier
+(`com.example.flipoff.tv`) to your own. Then run it on the **Apple TV simulator** or on your Apple
+TV, after pairing it under *Window ▸ Devices and Simulators*. With a free Apple ID the app
+expires after 7 days. A paid developer account lets you keep it installed, or ship it through TestFlight.
+
+On first launch the app asks for Local Network access. Allow it, and it connects to your server
+automatically. If more than one server is found, it lets you pick. You can also type the
+address by hand.
+
+**Siri Remote**
+
+| Button | Action |
+|--------|--------|
+| Swipe / click left, right | Previous / next message (on every display) |
+| Play/Pause | Pause or resume rotation |
+| Click (select) | Menu: server info, mute, choose another server |
+
+## 3. Or use any browser as a display
+
+Open `http://<mac-mini-ip>:7676/display/` on any screen. Press `F` for fullscreen, `M` to mute, and
+the arrow keys or `Space` to control playback. Add `?name=Kitchen` to the URL to label it on the
+admin page.
+
+## Security note
+
+Like many home media servers, FlipOff trusts your local network: anyone on your Wi-Fi can edit
+messages. Don't expose port 7676 to the internet.
 
 ## License
 
-MIT — do whatever you want with it.
+MIT. Do whatever you want with it.

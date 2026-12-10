@@ -1,0 +1,43 @@
+/* Full-screen TV layout: the board fills the viewport. */
+html, body {
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  cursor: default;
+}
+
+#board-container {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vmin;
+}
+
+.board {
+  --tile-gap: clamp(2px, 0.35vw, 8px);
+  --tile-size: min(
+    calc((100vw - 6vmin - 96px) / var(--grid-cols) - var(--tile-gap)),
+    calc((100vh - 6vmin - 68px) / var(--grid-rows) - var(--tile-gap))
+  );
+  width: auto;
+}
+
+.board::after { display: none; }
+
+.status {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ccc;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font: 600 14px -apple-system, 'Helvetica Neue', sans-serif;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.status.visible { opacity: 1; }
