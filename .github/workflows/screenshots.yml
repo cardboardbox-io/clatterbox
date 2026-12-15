@@ -7,6 +7,11 @@ name: Screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      only_web:
+        description: Retake only the web board screenshot
+        type: boolean
+        default: false
   push:
     paths:
       - .github/workflows/screenshots.yml
@@ -14,6 +19,7 @@ on:
 
 jobs:
   tvos:
+    if: ${{ !inputs.only_web }}
     # Two kinds of Mac so a busy pool doesn't block the run; either result is used.
     strategy:
       fail-fast: false

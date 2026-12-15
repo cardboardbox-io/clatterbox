@@ -298,7 +298,7 @@ func Open(dir string) (*Store, error) {
 	case errors.Is(err, os.ErrNotExist):
 		s.data = Data{ServerID: NewID(), Settings: DefaultSettings(), Messages: defaultMessages()}
 		if host, err := os.Hostname(); err == nil && host != "" {
-			s.data.Settings.Name = "Flipboard on " + strings.TrimSuffix(strings.Split(host, ".")[0], ".local")
+			s.data.Settings.Name = "Clatterbox on " + strings.TrimSuffix(strings.Split(host, ".")[0], ".local")
 		}
 		return s, s.save()
 	case err != nil:
