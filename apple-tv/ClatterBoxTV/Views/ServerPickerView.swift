@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// First-run screen: pick a FlipOff server found with Bonjour, or type an address.
+/// First-run screen: pick a ClatterBox server found with Bonjour, or type an address.
 struct ServerPickerView: View {
     @Environment(AppModel.self) private var model
     @State private var manualAddress = ""
@@ -8,9 +8,9 @@ struct ServerPickerView: View {
     var body: some View {
         VStack(spacing: 48) {
             VStack(spacing: 12) {
-                Text("FlipOff.")
+                Text("ClatterBox.")
                     .font(.system(size: 96, weight: .heavy))
-                Text("Choose your FlipOff server")
+                Text("Choose your ClatterBox server")
                     .font(.title3)
                     .foregroundStyle(.secondary)
             }

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 
-export const SERVICE_TYPE = '_flipoff._tcp';
+export const SERVICE_TYPE = '_clatterbox._tcp';
 
 /**
  * Advertise the server on the local network so Apple TVs find it automatically

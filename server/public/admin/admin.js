@@ -1,4 +1,4 @@
-// Admin page for the FlipOff server. Plain DOM, no framework.
+// Admin page for the ClatterBox server. Plain DOM, no framework.
 const $ = (sel) => document.querySelector(sel);
 let state = null;
 
@@ -126,7 +126,7 @@ function render() {
   if (!state.displays.length) {
     const li = document.createElement('li');
     li.className = 'muted';
-    li.textContent = 'No displays connected. Open the FlipOff app on your Apple TV.';
+    li.textContent = 'No displays connected. Open the ClatterBox app on your Apple TV.';
     displays.replaceChildren(li);
   } else {
     displays.replaceChildren(...state.displays.map((d) => {

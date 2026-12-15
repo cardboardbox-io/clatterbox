@@ -1,7 +1,7 @@
 # Generate the Xcode project with XcodeGen:  brew install xcodegen && xcodegen
-name: FlipOffTV
+name: ClatterBoxTV
 options:
-  bundleIdPrefix: com.example.flipoff   # change to your own reverse-DNS prefix
+  bundleIdPrefix: com.example.clatterbox   # change to your own reverse-DNS prefix
   deploymentTarget:
     tvOS: "17.0"
   createIntermediateGroups: true
@@ -11,26 +11,26 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  FlipOffTV:
+  ClatterBoxTV:
     type: application
     platform: tvOS
     sources:
-      - path: FlipOffTV
+      - path: ClatterBoxTV
     info:
-      path: FlipOffTV/Info.plist
+      path: ClatterBoxTV/Info.plist
       properties:
-        CFBundleDisplayName: FlipOff
+        CFBundleDisplayName: ClatterBox
         UIUserInterfaceStyle: Dark
         # Discovering the Mac mini server over Bonjour needs local network permission.
-        NSLocalNetworkUsageDescription: FlipOff looks for your FlipOff server on the local network.
+        NSLocalNetworkUsageDescription: ClatterBox looks for your ClatterBox server on the local network.
         NSBonjourServices:
-          - _flipoff._tcp
+          - _clatterbox._tcp
         # The server speaks plain HTTP on your LAN.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.flipoff.tv
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.clatterbox.tv
         TARGETED_DEVICE_FAMILY: "3"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""   # set your Apple Developer Team ID, or pick it in Xcode

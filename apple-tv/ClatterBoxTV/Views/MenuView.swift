@@ -36,7 +36,7 @@ struct MenuView: View {
                     Text("Edit messages from any browser at \(model.baseURL?.absoluteString ?? "your server's address"). On the board, swipe or click left and right to change messages and press play/pause to pause rotation.")
                 }
             }
-            .navigationTitle("FlipOff")
+            .navigationTitle("ClatterBox")
         }
     }
 

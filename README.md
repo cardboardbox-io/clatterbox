@@ -1,18 +1,18 @@
-# FlipOff.
+# ClatterBox.
 
 **Turn any TV into a retro split-flap display**, now with a native Apple TV app and a
 home server you run on your Mac mini, the way Plex works.
 
-![FlipOff Screenshot](screenshot.png)
+![ClatterBox Screenshot](screenshot.png)
 
 ```
- ┌──────────────────────────┐        Bonjour (_flipoff._tcp)        ┌───────────────────┐
- │  Mac mini                │ ◀────────── discovery ─────────────── │  Apple TV app     │
- │  FlipOff server (Node)   │ ─── live frames (Server-Sent Events) ▶│  (SwiftUI, tvOS)  │
- │  • message playlist      │ ◀──── next / prev / pause (REST) ──── │                   │
- │  • admin web page        │                                       └───────────────────┘
- │  • web display           │ ─── same frames ────────────────────▶  any browser /display/
- └──────────────────────────┘
+ ┌─────────────────────────────┐     Bonjour (_clatterbox._tcp)      ┌───────────────────┐
+ │  Mac mini                   │ ◀──────── discovery ─────────────── │  Apple TV app     │
+ │  ClatterBox server (Node)   │ ─ live frames (Server-Sent Events) ▶│  (SwiftUI, tvOS)  │
+ │  • message playlist         │ ◀─── next / prev / pause (REST) ─── │                   │
+ │  • admin web page           │                                     └───────────────────┘
+ │  • web display              │ ─── same frames ──────────────────▶  any browser /display/
+ └─────────────────────────────┘
 ```
 
 The **server** decides what the board shows and pushes it to every display, so all the TVs in
@@ -47,8 +47,8 @@ To run it permanently in the background (starts at login, restarts on crash, lik
 ./server/macos/install.sh uninstall  # remove
 ```
 
-Logs go to `~/Library/Logs/FlipOff/server.log`. Messages and settings are kept in
-`~/Library/Application Support/FlipOff/flipoff.json`.
+Logs go to `~/Library/Logs/ClatterBox/server.log`. Messages and settings are kept in
+`~/Library/Application Support/ClatterBox/clatterbox.json`.
 
 > For it to run unattended, enable automatic login on the Mac mini (System Settings ▸ Users & Groups),
 > since this is a per-user LaunchAgent. If macOS asks whether `node` may accept incoming network
@@ -56,11 +56,11 @@ Logs go to `~/Library/Logs/FlipOff/server.log`. Messages and settings are kept i
 
 | Environment variable | Default | Purpose |
 |----------------------|---------|---------|
-| `FLIPOFF_PORT` | `7676` | HTTP port |
-| `FLIPOFF_NAME` | `FlipOff on <hostname>` | Name shown on the Apple TV |
-| `FLIPOFF_DATA_DIR` | `~/Library/Application Support/FlipOff` | Where data is stored |
-| `FLIPOFF_BONJOUR` | `1` | Set to `0` to disable network discovery |
-| `FLIPOFF_HOST` | `0.0.0.0` | Interface to listen on |
+| `CLATTERBOX_PORT` | `7676` | HTTP port |
+| `CLATTERBOX_NAME` | `ClatterBox on <hostname>` | Name shown on the Apple TV |
+| `CLATTERBOX_DATA_DIR` | `~/Library/Application Support/ClatterBox` | Where data is stored |
+| `CLATTERBOX_BONJOUR` | `1` | Set to `0` to disable network discovery |
+| `CLATTERBOX_HOST` | `0.0.0.0` | Interface to listen on |
 
 ## 2. Build the Apple TV app
 
@@ -69,12 +69,12 @@ Requires a Mac with Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeG
 ```bash
 brew install xcodegen
 cd apple-tv
-xcodegen               # generates FlipOffTV.xcodeproj from project.yml
-open FlipOffTV.xcodeproj
+xcodegen               # generates ClatterBoxTV.xcodeproj from project.yml
+open ClatterBoxTV.xcodeproj
 ```
 
 In Xcode, choose your team under *Signing & Capabilities* and change the bundle identifier
-(`com.example.flipoff.tv`) to your own. Then run it on the **Apple TV simulator** or on your Apple
+(`com.example.clatterbox.tv`) to your own. Then run it on the **Apple TV simulator** or on your Apple
 TV, after pairing it under *Window ▸ Devices and Simulators*. With a free Apple ID the app
 expires after 7 days. A paid developer account lets you keep it installed, or ship it through TestFlight.
 
@@ -98,8 +98,13 @@ admin page.
 
 ## Security note
 
-Like many home media servers, FlipOff trusts your local network: anyone on your Wi-Fi can edit
+Like many home media servers, ClatterBox trusts your local network: anyone on your Wi-Fi can edit
 messages. Don't expose port 7676 to the internet.
+
+## Credits
+
+ClatterBox is based on [FlipOff](https://github.com/magnum6actual/flipoff), a free, MIT-licensed
+split-flap display web app. The tile animation and the recorded flap sound come from it.
 
 ## License
 

@@ -1,14 +1,14 @@
 {
-  "name": "flipoff-server",
+  "name": "clatterbox-server",
   "version": "0.1.0",
-  "description": "FlipOff media server: drives split-flap displays (Apple TV, browsers) on your local network.",
+  "description": "ClatterBox media server: drives split-flap displays (Apple TV, browsers) on your local network.",
   "type": "module",
   "license": "MIT",
   "bin": {
-    "flipoff-server": "bin/flipoff-server.js"
+    "clatterbox-server": "bin/clatterbox-server.js"
   },
   "scripts": {
-    "start": "node bin/flipoff-server.js",
+    "start": "node bin/clatterbox-server.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {

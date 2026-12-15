@@ -12,8 +12,8 @@ const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 
 let dir, store, controller, server, base;
 
 before(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'flipoff-test-'));
-  store = new Store(path.join(dir, 'flipoff.json'));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'clatterbox-test-'));
+  store = new Store(path.join(dir, 'clatterbox.json'));
   await store.load();
   controller = new DisplayController(store);
   server = createApp({ store, controller, publicDir, info: { name: 'Test', version: '0.0.0', api: 1 } });
@@ -67,7 +67,7 @@ test('seeds default messages and persists to disk', async () => {
   const { body } = await api('GET', '/api/state');
   assert.equal(body.messages.length, 6);
   assert.equal(body.config.cols, 22);
-  const onDisk = JSON.parse(await fs.readFile(path.join(dir, 'flipoff.json'), 'utf8'));
+  const onDisk = JSON.parse(await fs.readFile(path.join(dir, 'clatterbox.json'), 'utf8'));
   assert.equal(onDisk.messages.length, 6);
 });
 

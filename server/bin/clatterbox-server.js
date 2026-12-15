@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.join(here, '..', 'package.json'), 'utf8'));
 const cfg = loadRuntimeConfig();
 
-const store = new Store(path.join(cfg.dataDir, 'flipoff.json'));
+const store = new Store(path.join(cfg.dataDir, 'clatterbox.json'));
 await store.load();
 
 const address = lanAddresses()[0] || 'localhost';
@@ -25,7 +25,7 @@ const server = createApp({ store, controller, publicDir: path.join(here, '..', '
 let stopBonjour = () => {};
 
 server.listen(cfg.port, cfg.host, () => {
-  console.log(`FlipOff server ${pkg.version} "${cfg.name}"`);
+  console.log(`ClatterBox server ${pkg.version} "${cfg.name}"`);
   console.log(`  Data:    ${store.file}`);
   for (const ip of lanAddresses()) {
     console.log(`  Admin:   http://${ip}:${cfg.port}/`);

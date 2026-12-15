@@ -8,11 +8,11 @@ struct DiscoveredServer: Identifiable, Hashable {
     var id: String { name }
 }
 
-/// Finds FlipOff servers advertised with Bonjour (`_flipoff._tcp`), like Plex does.
+/// Finds ClatterBox servers advertised with Bonjour (`_clatterbox._tcp`), like Plex does.
 @MainActor
 @Observable
 final class ServerBrowser {
-    static let serviceType = "_flipoff._tcp"
+    static let serviceType = "_clatterbox._tcp"
 
     private(set) var servers: [DiscoveredServer] = []
     private(set) var problem: String?
@@ -41,7 +41,7 @@ final class ServerBrowser {
                     self.problem = nil
                 case .waiting:
                     // Usually means Local Network access was denied.
-                    self.problem = "Allow FlipOff to use the local network in Settings > Privacy."
+                    self.problem = "Allow ClatterBox to use the local network in Settings > Privacy."
                 case .failed(let error):
                     self.problem = error.localizedDescription
                     self.restart()

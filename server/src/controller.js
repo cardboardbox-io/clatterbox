@@ -8,7 +8,7 @@ import { layoutText } from './layout.js';
  * Emits 'frame' with the current frame whenever the board content changes.
  */
 export class DisplayController extends EventEmitter {
-  constructor(store, { idleText = 'ADD MESSAGES\nIN FLIPOFF' } = {}) {
+  constructor(store, { idleText = 'ADD MESSAGES\nIN CLATTERBOX' } = {}) {
     super();
     this.store = store;
     this.idleText = idleText;

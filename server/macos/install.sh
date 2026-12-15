@@ -1,21 +1,21 @@
 #!/bin/bash
-# Installs the FlipOff server as a background service on macOS (launchd).
-# It starts at login, restarts if it crashes, and logs to ~/Library/Logs/FlipOff.
+# Installs the ClatterBox server as a background service on macOS (launchd).
+# It starts at login, restarts if it crashes, and logs to ~/Library/Logs/ClatterBox.
 #
 #   ./install.sh            install / update and start
 #   ./install.sh uninstall  stop and remove
 set -euo pipefail
 
-LABEL="com.flipoff.server"
+LABEL="com.clatterbox.server"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-LOG_DIR="$HOME/Library/Logs/FlipOff"
+LOG_DIR="$HOME/Library/Logs/ClatterBox"
 SERVER_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DOMAIN="gui/$(id -u)"
 
 if [[ "${1:-}" == "uninstall" ]]; then
   launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
   rm -f "$PLIST"
-  echo "FlipOff server removed. Your messages are kept in ~/Library/Application Support/FlipOff."
+  echo "ClatterBox server removed. Your messages are kept in ~/Library/Application Support/ClatterBox."
   exit 0
 fi
 
@@ -42,14 +42,14 @@ cat > "$PLIST" <<PLIST
   <key>ProgramArguments</key>
   <array>
     <string>$NODE</string>
-    <string>$SERVER_DIR/bin/flipoff-server.js</string>
+    <string>$SERVER_DIR/bin/clatterbox-server.js</string>
   </array>
   <key>WorkingDirectory</key>
   <string>$SERVER_DIR</string>
   <key>EnvironmentVariables</key>
   <dict>
-    <key>FLIPOFF_PORT</key>
-    <string>${FLIPOFF_PORT:-7676}</string>
+    <key>CLATTERBOX_PORT</key>
+    <string>${CLATTERBOX_PORT:-7676}</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>
@@ -69,7 +69,7 @@ launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 launchctl bootstrap "$DOMAIN" "$PLIST"
 
 IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo localhost)"
-echo "FlipOff server installed and running."
-echo "  Admin:   http://$IP:${FLIPOFF_PORT:-7676}/"
+echo "ClatterBox server installed and running."
+echo "  Admin:   http://$IP:${CLATTERBOX_PORT:-7676}/"
 echo "  Logs:    $LOG_DIR/server.log"
 echo "If macOS asks whether node may accept incoming connections, click Allow."

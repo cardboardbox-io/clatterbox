@@ -41,7 +41,7 @@ function connect() {
     if (msg.type === 'frame') showFrame(msg);
   };
   // EventSource reconnects on its own; just tell the viewer.
-  events.onerror = () => hint('Reconnecting to FlipOff server…', true);
+  events.onerror = () => hint('Reconnecting to ClatterBox server…', true);
 }
 
 const post = (action) => fetch(`/api/${action}`, { method: 'POST' });

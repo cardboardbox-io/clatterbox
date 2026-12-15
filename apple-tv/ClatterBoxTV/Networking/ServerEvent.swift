@@ -1,6 +1,6 @@
 import Foundation
 
-/// Messages pushed by the FlipOff server over /api/events (see docs/PROTOCOL.md).
+/// Messages pushed by the ClatterBox server over /api/events (see docs/PROTOCOL.md).
 struct ServerEvent: Decodable {
     struct ServerInfo: Decodable {
         let name: String

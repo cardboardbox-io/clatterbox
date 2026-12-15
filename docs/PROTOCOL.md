@@ -1,7 +1,7 @@
-# FlipOff server protocol (API v1)
+# ClatterBox server protocol (API v1)
 
 Everything is plain HTTP + JSON on port `7676` (default). Servers advertise themselves with
-Bonjour/DNS-SD as **`_flipoff._tcp`** with TXT records `path=/`, `api=1`, `version=<semver>`.
+Bonjour/DNS-SD as **`_clatterbox._tcp`** with TXT records `path=/`, `api=1`, `version=<semver>`.
 
 ## Live updates: `GET /api/events`
 
@@ -20,7 +20,7 @@ Event types:
 
 ```jsonc
 // first event on every connection
-{ "type": "hello", "server": { "name": "FlipOff on Mac mini", "version": "0.1.0", "api": 1 }, "clientId": "…" }
+{ "type": "hello", "server": { "name": "ClatterBox on Mac mini", "version": "0.1.0", "api": 1 }, "clientId": "…" }
 
 // what the board should show; the current frame is also sent right after hello
 {
