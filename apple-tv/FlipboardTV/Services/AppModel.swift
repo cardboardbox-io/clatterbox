@@ -79,9 +79,15 @@ final class AppModel {
         started = true
         #if DEBUG
         // Used by scripts/screenshots.sh to open a screen without a remote.
+        // Wait until the board is up and showing a message first.
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-uiShowInfo") { showInfo = true }
-        if args.contains("-uiShowPicker") { autoPickerShown = true; showPicker = true }
+        if args.contains("-uiShowInfo") || args.contains("-uiShowPicker") {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                if args.contains("-uiShowInfo") { showInfo = true }
+                if args.contains("-uiShowPicker") { autoPickerShown = true; showPicker = true }
+            }
+        }
         #endif
         browser.start()
         if let address = manualAddress {

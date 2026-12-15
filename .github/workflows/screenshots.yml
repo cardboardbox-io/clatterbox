@@ -2,7 +2,7 @@ name: Screenshots
 
 # Retakes the App Store screenshots (tvOS simulator) and the web board's
 # screenshot.png, then commits them to the branch it ran on:
-#   apple-tv/store/en-US/screenshots/   (3840x2160, plus 1080p/ copies)
+#   apple-tv/store/en-US/screenshots/   (Apple TV, 1920x1080 or 4K)
 #   screenshot.png                      (web board, repo root)
 
 on:
@@ -45,7 +45,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots/web"
           google-chrome --headless=new --no-sandbox --hide-scrollbars \
             --window-size=1278,1010 --force-device-scale-factor=2 \
-            --virtual-time-budget=10000 \
+            --virtual-time-budget=40000 \
             --screenshot="$RUNNER_TEMP/shots/web/screenshot.png" \
             http://127.0.0.1:8000/index.html
           ls -l "$RUNNER_TEMP/shots/web"

@@ -7,13 +7,14 @@
 #
 #   apple-tv/scripts/screenshots.sh [output dir]   (default: apple-tv/store/en-US/screenshots)
 #
-# Writes 3840x2160 PNGs plus 1920x1080 copies in a 1080p/ folder.
+# Writes PNGs at the simulator's size; when that is 4K, also 1920x1080 copies in 1080p/.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 repo="$(cd "$here/.." && pwd)"
 out="${1:-$here/store/en-US/screenshots}"
 mkdir -p "$out/1080p"
+trap_dir_cleanup() { rmdir "$out/1080p" 2>/dev/null || true; }
 work="$(mktemp -d)"
 port=3547
 api="http://127.0.0.1:$port/api"
@@ -68,7 +69,9 @@ launch() {
 shot() {
   sleep "${2:-12}"
   xcrun simctl io "$udid" screenshot --type=png "$out/$1.png"
-  sips -z 1080 1920 "$out/$1.png" --out "$out/1080p/$1.png" >/dev/null
+  if [ "$(sips -g pixelWidth "$out/$1.png" | awk '/pixelWidth/{print $2}')" -gt 1920 ]; then
+    sips -z 1080 1920 "$out/$1.png" --out "$out/1080p/$1.png" >/dev/null
+  fi
   echo "saved $1"
 }
 
@@ -93,11 +96,12 @@ fi
 
 call POST show '{"text":"Dinner at 7\n\nTacos tonight","seconds":600}'
 launch -uiShowInfo
-shot 4-info 15
+shot 4-info 20
 
 launch -uiShowPicker
-shot 5-servers 10
+shot 5-servers 20
 
+trap_dir_cleanup
 echo
 cat "$work/server.log" | tail -n 20
 ls -l "$out" "$out/1080p"
