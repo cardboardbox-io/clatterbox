@@ -56,6 +56,8 @@ struct ServerPickerView: View {
             }
             .navigationTitle("Choose a Clatterbox Server")
         }
+        // Without this the board shows through the full-screen cover.
+        .background(Color.black.ignoresSafeArea())
         .onAppear {
             address = model.manualAddress ?? ""
             name = model.displayName

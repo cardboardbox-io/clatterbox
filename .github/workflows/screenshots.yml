@@ -43,11 +43,25 @@ jobs:
           python3 -m http.server 8000 >/dev/null 2>&1 &
           sleep 2
           mkdir -p "$RUNNER_TEMP/shots/web"
-          google-chrome --headless=new --no-sandbox --hide-scrollbars \
-            --window-size=1278,1010 --force-device-scale-factor=2 \
-            --virtual-time-budget=40000 \
-            --screenshot="$RUNNER_TEMP/shots/web/screenshot.png" \
-            http://127.0.0.1:8000/index.html
+          # The board keeps flipping, so take a few and keep the calmest one.
+          for t in 7000 9500 12000 14500 17000 19500 22000 24500; do
+            google-chrome --headless=new --no-sandbox --hide-scrollbars \
+              --window-size=1278,1010 --force-device-scale-factor=2 \
+              --virtual-time-budget=$t \
+              --screenshot="$RUNNER_TEMP/try-$t.png" \
+              http://127.0.0.1:8000/index.html
+          done
+          pip install --quiet pillow
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import glob, shutil, sys
+          from PIL import Image
+          def colorful(path):
+              im = Image.open(path).convert("HSV").crop((0, 780, 2556, 1500)).resize((640, 180))
+              return sum(1 for h, s, v in im.getdata() if s > 120 and v > 120)
+          tries = sorted(glob.glob(sys.argv[1] + "/try-*.png"), key=colorful)
+          print([(t, colorful(t)) for t in tries])
+          shutil.copy(tries[0], sys.argv[1] + "/shots/web/screenshot.png")
+          PY
           ls -l "$RUNNER_TEMP/shots/web"
       - uses: actions/upload-artifact@v5
         with:

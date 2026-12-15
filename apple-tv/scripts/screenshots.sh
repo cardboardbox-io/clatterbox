@@ -104,4 +104,4 @@ shot 5-servers 20
 trap_dir_cleanup
 echo
 cat "$work/server.log" | tail -n 20
-ls -l "$out" "$out/1080p"
+ls -lR "$out"
