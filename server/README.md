@@ -1,11 +1,11 @@
-# flipboardd: the Flipboard server
+# clatterboxd: the Clatterbox server
 
-`flipboardd` runs on an always-on Mac (a Mac mini is ideal), much like Plex Media
+`clatterboxd` runs on an always-on Mac (a Mac mini is ideal), much like Plex Media
 Server. It:
 
-- keeps the **message playlist** and board settings (`flipboard.json` in the data directory),
-- drives **every Flipboard display in sync**: Apple TVs and browser displays all flip the same tiles at the same moment,
-- **announces itself on the local network** over Bonjour (`_flipboard._tcp`), so Apple TVs find it with no setup,
+- keeps the **message playlist** and board settings (`clatterbox.json` in the data directory),
+- drives **every Clatterbox display in sync**: Apple TVs and browser displays all flip the same tiles at the same moment,
+- **announces itself on the local network** over Bonjour (`_clatterbox._tcp`), so Apple TVs find it with no setup,
 - **starts at boot** through launchd,
 - serves a **web admin page** for editing what the board shows.
 
@@ -24,33 +24,33 @@ make install          # builds, copies to /usr/local/bin, installs the boot serv
 That's it. Open the admin page at **http://<mac-mini>.local:3547/**. Port 3547
 spells FLIP on a phone keypad.
 
-`make install` runs `sudo flipboardd install`, which writes
-`/Library/LaunchDaemons/io.cardboardbox.flipboardd.plist`. That's a LaunchDaemon,
+`make install` runs `sudo clatterboxd install`, which writes
+`/Library/LaunchDaemons/io.cardboardbox.clatterboxd.plist`. That's a LaunchDaemon,
 so the server starts at boot before anyone logs in, runs as your user, and is
 restarted if it ever exits. Data lives in
-`~/Library/Application Support/Flipboard`, logs in `~/Library/Logs/Flipboard/flipboardd.log`.
+`~/Library/Application Support/Clatterbox`, logs in `~/Library/Logs/Clatterbox/clatterboxd.log`.
 
 Other options:
 
 ```bash
-flipboardd install --user        # LaunchAgent: start when you log in instead (no sudo)
-sudo flipboardd install --port 8080 --password hunter2
-sudo flipboardd uninstall        # stop it starting automatically
-flipboardd serve --data ./data   # just run it in the foreground
+clatterboxd install --user        # LaunchAgent: start when you log in instead (no sudo)
+sudo clatterboxd install --port 8080 --password hunter2
+sudo clatterboxd uninstall        # stop it starting automatically
+clatterboxd serve --data ./data   # just run it in the foreground
 ```
 
-On Linux, `sudo flipboardd install` writes a systemd unit instead.
+On Linux, `sudo clatterboxd install` writes a systemd unit instead.
 
 **Mac mini tips (same as for Plex):**
 - System Settings › Energy: turn on *Prevent automatic sleeping when the display is off*.
   If the Mac sleeps, the TVs keep showing the last message and reconnect when it wakes.
-- If macOS asks whether `flipboardd` may accept incoming network connections, click *Allow*.
+- If macOS asks whether `clatterboxd` may accept incoming network connections, click *Allow*.
 
 ## Text the board (iMessage)
 
 Send an iMessage to the Mac mini and every board shows it, e.g. *"board: Dinner's ready!"*.
 
-flipboardd reads new messages from the Mac's Messages database
+clatterboxd reads new messages from the Mac's Messages database
 (`~/Library/Messages/chat.db`) read-only, every 2 seconds. It never sends
 anything and never touches the database.
 
@@ -63,11 +63,11 @@ anything and never touches the database.
 2. **Stay logged in.** Messages only receives texts while a user is logged in.
    Under System Settings › Users & Groups, turn on *Automatically log in as* for
    that user, so it keeps working after a power cut. That user must also be the one
-   flipboardd runs as (`make install` uses the user who ran it).
+   clatterboxd runs as (`make install` uses the user who ran it).
 3. **Grant Full Disk Access.** macOS protects `chat.db`. Open System Settings ›
    Privacy & Security › Full Disk Access, click **+**, press ⌘⇧G, enter
-   `/usr/local/bin/flipboardd`, add it, and make sure the switch is on. Then restart
-   the server with `sudo launchctl kickstart -k system/io.cardboardbox.flipboardd`.
+   `/usr/local/bin/clatterboxd`, add it, and make sure the switch is on. Then restart
+   the server with `sudo launchctl kickstart -k system/io.cardboardbox.clatterboxd`.
    **After every `make install` (a rebuilt binary), turn the switch off and on again**:
    macOS ties the permission to that exact build.
 4. **Turn it on in the admin page** (iMessage section):
@@ -132,16 +132,16 @@ If a fetch fails, the last good data stays up and the admin page shows the error
 
 Every flap can show a solid color, so the board doubles as a low-resolution
 pixel display. Type a description in **Draw a picture** on the admin page
-(or text `draw …`), and flipboardd asks Claude (`claude-opus-5-5`) to paint it on a
+(or text `draw …`), and clatterboxd asks Claude (`claude-opus-5-5`) to paint it on a
 grid the size of your board, using the board's 12 colors. Preview it, then
 **Show now** or **Add to playlist**. A picture in the playlist flips in like any
 other message, and every TV stays in sync.
 
-This needs Anthropic API access for the user flipboardd runs as. Pick one:
+This needs Anthropic API access for the user clatterboxd runs as. Pick one:
 
 1. **Sign in with the `ant` CLI** (no key to copy): run `ant auth login` *as the
-   user flipboardd runs as* (for the default LaunchDaemon install, that's the user
-   who ran `make install`), then restart flipboardd.
+   user clatterboxd runs as* (for the default LaunchDaemon install, that's the user
+   who ran `make install`), then restart clatterboxd.
 2. **Paste an API key** from console.anthropic.com into *Anthropic API key* on the
    admin page. It's saved to `anthropic-key` in the data folder (mode 600) and
    is never sent back to the browser. It takes priority over the other two.
@@ -156,13 +156,13 @@ declines, the admin page says so.
 ## Command line
 
 ```
-flipboardd serve [--port 3547] [--data DIR] [--password PW] [--no-bonjour] [--imessage-db FILE]
-flipboardd install [--user] [same flags]
-flipboardd uninstall [--user]
-flipboardd version
+clatterboxd serve [--port 3547] [--data DIR] [--password PW] [--no-bonjour] [--imessage-db FILE]
+clatterboxd install [--user] [same flags]
+clatterboxd uninstall [--user]
+clatterboxd version
 ```
 
-`--password` (or `FLIPBOARD_PASSWORD`) protects the admin page and API with HTTP
+`--password` (or `CLATTERBOX_PASSWORD`) protects the admin page and API with HTTP
 basic auth (any username). Displays never need it.
 
 ## Admin page
@@ -257,7 +257,7 @@ make run      # foreground server with ./data
 make mac      # darwin arm64/amd64 binaries (universal with lipo on a Mac)
 ```
 
-Layout: `cmd/flipboardd` (CLI), `internal/board` (layout + animation scripts),
+Layout: `cmd/clatterboxd` (CLI), `internal/board` (layout + animation scripts),
 `internal/engine` (playlist and scheduling), `internal/hub` (WebSockets),
 `internal/mdns` (Bonjour), `internal/imessage` (Messages watcher), `internal/service` (launchd/systemd),
 `internal/store` (persistence), `internal/web` (HTTP API + embedded pages).

@@ -113,7 +113,7 @@ func (s *Server) auth(h http.HandlerFunc) http.HandlerFunc {
 		if s.Password != "" {
 			_, pw, ok := r.BasicAuth()
 			if !ok || subtle.ConstantTimeCompare([]byte(pw), []byte(s.Password)) != 1 {
-				w.Header().Set("WWW-Authenticate", `Basic realm="Flipboard", charset="UTF-8"`)
+				w.Header().Set("WWW-Authenticate", `Basic realm="Clatterbox", charset="UTF-8"`)
 				writeErr(w, http.StatusUnauthorized, errors.New("password required"))
 				return
 			}

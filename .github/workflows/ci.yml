@@ -55,8 +55,8 @@ jobs:
       - run: make mac
       - uses: actions/upload-artifact@v5
         with:
-          name: flipboardd-macos
-          path: server/bin/flipboardd-darwin-*
+          name: clatterboxd-macos
+          path: server/bin/clatterboxd-darwin-*
 
   tvos:
     needs: changes
@@ -72,13 +72,13 @@ jobs:
         run: swift test
       - name: Build tvOS app (simulator, unsigned)
         run: |
-          xcodebuild -project Flipboard.xcodeproj -target Flipboard \
+          xcodebuild -project Clatterbox.xcodeproj -target Clatterbox \
             -sdk appletvsimulator -configuration Debug \
             CODE_SIGNING_ALLOWED=NO build | tail -n 40
           test "${PIPESTATUS[0]}" -eq 0
       - name: Archive tvOS app (device, unsigned) to check the release build
         run: |
-          xcodebuild archive -project Flipboard.xcodeproj -scheme Flipboard -configuration Release \
+          xcodebuild archive -project Clatterbox.xcodeproj -scheme Clatterbox -configuration Release \
             -destination 'generic/platform=tvOS' -archivePath build/check.xcarchive \
             CODE_SIGNING_ALLOWED=NO | tail -n 40
           test "${PIPESTATUS[0]}" -eq 0

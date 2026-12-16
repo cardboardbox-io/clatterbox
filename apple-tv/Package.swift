@@ -4,11 +4,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "FlipboardCore",
+    name: "ClatterboxCore",
     platforms: [.macOS(.v13), .tvOS(.v17)],
-    products: [.library(name: "FlipboardCore", targets: ["FlipboardCore"])],
+    products: [.library(name: "ClatterboxCore", targets: ["ClatterboxCore"])],
     targets: [
-        .target(name: "FlipboardCore", path: "FlipboardTV/Core", exclude: ["README.md"]),
-        .testTarget(name: "FlipboardCoreTests", dependencies: ["FlipboardCore"], path: "Tests/FlipboardCoreTests"),
+        .target(name: "ClatterboxCore", path: "ClatterboxTV/Core", exclude: ["README.md"]),
+        .testTarget(name: "ClatterboxCoreTests", dependencies: ["ClatterboxCore"], path: "Tests/ClatterboxCoreTests"),
     ]
 )

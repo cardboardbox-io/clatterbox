@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Lists Flipboard servers found on the network, Plex-style, with a manual
+/// Lists Clatterbox servers found on the network, Plex-style, with a manual
 /// address fallback for networks where Bonjour is blocked.
 struct ServerPickerView: View {
     @Environment(AppModel.self) private var model
@@ -15,7 +15,7 @@ struct ServerPickerView: View {
                     if model.browser.servers.isEmpty {
                         HStack(spacing: 20) {
                             ProgressView()
-                            Text("Searching… Make sure flipboardd is running on your Mac and this Apple TV is on the same network.")
+                            Text("Searching… Make sure clatterboxd is running on your Mac and this Apple TV is on the same network.")
                                 .foregroundStyle(.secondary)
                         }
                     }

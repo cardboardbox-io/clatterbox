@@ -1,4 +1,4 @@
-// Package store persists Flipboard settings and the message playlist as a JSON
+// Package store persists Clatterbox settings and the message playlist as a JSON
 // file in the server's data directory.
 package store
 
@@ -287,12 +287,12 @@ type Store struct {
 	data Data
 }
 
-// Open loads (or creates) the store at dir/flipboard.json.
+// Open loads (or creates) the store at dir/clatterbox.json.
 func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
-	s := &Store{path: filepath.Join(dir, "flipboard.json")}
+	s := &Store{path: filepath.Join(dir, "clatterbox.json")}
 	raw, err := os.ReadFile(s.path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):

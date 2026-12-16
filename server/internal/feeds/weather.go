@@ -289,7 +289,7 @@ func (s *Service) getJSON(ctx context.Context, u string, hdr http.Header, v any)
 	for k, vs := range hdr {
 		req.Header[k] = vs
 	}
-	req.Header.Set("User-Agent", "flipboardd")
+	req.Header.Set("User-Agent", "clatterboxd")
 	res, err := s.client().Do(req)
 	if err != nil {
 		return errors.New(strings.ReplaceAll(err.Error(), u, redact(u)))

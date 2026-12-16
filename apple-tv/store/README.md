@@ -1,9 +1,9 @@
 # App Store listing
 
-The app is called Flipboard in this repository, but its App Store name is
-**Clatterbox** (a play on "chatterbox"). Flipboard is already a trademarked
-news app on the App Store, so the store listing and the name under the icon on
-the Apple TV home screen (`CFBundleDisplayName`) use Clatterbox.
+The app is called **Clatterbox** (a play on "chatterbox") everywhere: in this
+repository, in the App Store listing and under the icon on the Apple TV home
+screen (`CFBundleDisplayName`). It was first called FlipOff, then Flipboard,
+which is already a trademarked news app on the App Store.
 
 - `en-US/name.txt`: the App Store name. Enter it as the app's **Name** when you
   create the app record in App Store Connect.

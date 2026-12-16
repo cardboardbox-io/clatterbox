@@ -74,8 +74,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: Flipboard-xcarchive
-          path: apple-tv/build/Flipboard.xcarchive
+          name: Clatterbox-xcarchive
+          path: apple-tv/build/Clatterbox.xcarchive
           if-no-files-found: ignore
 
       - name: Remove API key

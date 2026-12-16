@@ -18,15 +18,15 @@ trap_dir_cleanup() { rmdir "$out/1080p" 2>/dev/null || true; }
 work="$(mktemp -d)"
 port=3547
 api="http://127.0.0.1:$port/api"
-bundle=io.cardboardbox.flipboard
+bundle=io.cardboardbox.clatterbox
 
 log() { printf '\n== %s\n' "$*"; }
 
 log "Build the server"
-(cd "$repo/server" && go build -o "$work/flipboardd" ./cmd/flipboardd)
+(cd "$repo/server" && go build -o "$work/clatterboxd" ./cmd/clatterboxd)
 
 log "Start the server"
-"$work/flipboardd" serve --data "$work/data" --port "$port" --password "" >"$work/server.log" 2>&1 &
+"$work/clatterboxd" serve --data "$work/data" --port "$port" --password "" >"$work/server.log" 2>&1 &
 server_pid=$!
 trap 'kill $server_pid 2>/dev/null || true; xcrun simctl shutdown "${udid:-none}" >/dev/null 2>&1 || true' EXIT
 for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$port/healthz" >/dev/null && break; sleep 0.2; done
@@ -36,7 +36,7 @@ call PUT settings '{"name":"Living Room","weather":{"location":"New York, NY","u
 call PUT messages '[{"text":"Good design is\ngood business\n- Thomas Watson","enabled":true}]'
 
 log "Build the app for the simulator"
-(cd "$here" && xcodebuild -project Flipboard.xcodeproj -scheme Flipboard -configuration Debug \
+(cd "$here" && xcodebuild -project Clatterbox.xcodeproj -scheme Clatterbox -configuration Debug \
   -sdk appletvsimulator -destination 'generic/platform=tvOS Simulator' \
   -derivedDataPath "$work/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 20)
 app="$(ls -d "$work"/dd/Build/Products/Debug-appletvsimulator/*.app | head -n 1)"

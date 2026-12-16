@@ -1,10 +1,10 @@
-// Command flipboardd is the Flipboard server: it keeps the message playlist,
-// drives every Flipboard display on the network in sync, announces itself over
+// Command clatterboxd is the Clatterbox server: it keeps the message playlist,
+// drives every Clatterbox display on the network in sync, announces itself over
 // Bonjour, and serves a web admin page.
 //
-//	flipboardd serve [--port 3547] [--data DIR] [--password PW]
-//	sudo flipboardd install [--user] [serve flags]   start automatically at boot
-//	sudo flipboardd uninstall [--user]
+//	clatterboxd serve [--port 3547] [--data DIR] [--password PW]
+//	sudo clatterboxd install [--user] [serve flags]   start automatically at boot
+//	sudo clatterboxd uninstall [--user]
 package main
 
 import (
@@ -67,25 +67,25 @@ func main() {
 		os.Exit(2)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "flipboardd:", err)
+		fmt.Fprintln(os.Stderr, "clatterboxd:", err)
 		os.Exit(1)
 	}
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `Flipboard server
+	fmt.Fprint(os.Stderr, `Clatterbox server
 
 Usage:
-  flipboardd serve [flags]              run the server (default command)
-  sudo flipboardd install [flags]       start automatically at boot (launchd / systemd)
-  flipboardd install --user [flags]     macOS: start at login instead, no sudo needed
-  sudo flipboardd uninstall [--user]    remove the boot service
-  flipboardd version
+  clatterboxd serve [flags]              run the server (default command)
+  sudo clatterboxd install [flags]       start automatically at boot (launchd / systemd)
+  clatterboxd install --user [flags]     macOS: start at login instead, no sudo needed
+  sudo clatterboxd uninstall [--user]    remove the boot service
+  clatterboxd version
 
 Serve flags (also accepted by install):
   --port N          HTTP port (default 3547)
-  --data DIR        data directory (default: ~/Library/Application Support/Flipboard on macOS)
-  --password PW     protect the admin page and API (or set FLIPBOARD_PASSWORD)
+  --data DIR        data directory (default: ~/Library/Application Support/Clatterbox on macOS)
+  --password PW     protect the admin page and API (or set CLATTERBOX_PASSWORD)
   --no-bonjour      don't announce the server on the local network
   --imessage-db F   Messages database to watch (default ~/Library/Messages/chat.db)
 `)
@@ -103,7 +103,7 @@ func parseServe(fs *flag.FlagSet, args []string) (*serveFlags, error) {
 	f := &serveFlags{}
 	fs.IntVar(&f.port, "port", DefaultPort, "HTTP port")
 	fs.StringVar(&f.data, "data", "", "data directory")
-	fs.StringVar(&f.password, "password", os.Getenv("FLIPBOARD_PASSWORD"), "admin password")
+	fs.StringVar(&f.password, "password", os.Getenv("CLATTERBOX_PASSWORD"), "admin password")
 	fs.BoolVar(&f.noBonjour, "no-bonjour", false, "disable Bonjour")
 	fs.StringVar(&f.chatDB, "imessage-db", "", "Messages database (default ~/Library/Messages/chat.db)")
 	if err := fs.Parse(args); err != nil {
@@ -118,12 +118,12 @@ func parseServe(fs *flag.FlagSet, args []string) (*serveFlags, error) {
 func defaultDataDir() string {
 	home, _ := os.UserHomeDir()
 	if runtime.GOOS == "darwin" {
-		return filepath.Join(home, "Library", "Application Support", "Flipboard")
+		return filepath.Join(home, "Library", "Application Support", "Clatterbox")
 	}
 	if x := os.Getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "flipboard")
+		return filepath.Join(x, "clatterbox")
 	}
-	return filepath.Join(home, ".config", "flipboard")
+	return filepath.Join(home, ".config", "clatterbox")
 }
 
 func serve(args []string) error {
@@ -246,7 +246,7 @@ func serve(args []string) error {
 	eng.Start()
 	defer eng.Stop()
 
-	log.Printf("Flipboard server %s: admin page at http://%s/ (data in %s)", version, adminURL, f.data)
+	log.Printf("Clatterbox server %s: admin page at http://%s/ (data in %s)", version, adminURL, f.data)
 	errc := make(chan error, 1)
 	go func() { errc <- httpSrv.Serve(ln) }()
 	select {
@@ -294,9 +294,9 @@ func serviceOptions(args []string, name string) (service.Options, error) {
 	if !dataSet {
 		// under sudo the default data dir must be the target user's, not root's
 		if runtime.GOOS == "darwin" {
-			f.data = filepath.Join(o.Home, "Library", "Application Support", "Flipboard")
+			f.data = filepath.Join(o.Home, "Library", "Application Support", "Clatterbox")
 		} else {
-			f.data = filepath.Join(o.Home, ".config", "flipboard")
+			f.data = filepath.Join(o.Home, ".config", "clatterbox")
 		}
 	}
 	o.Args = []string{"--data", f.data}
@@ -323,7 +323,7 @@ func install(args []string) error {
 	if err := service.Install(o); err != nil {
 		return err
 	}
-	fmt.Printf("Installed %s\nFlipboard will now start automatically (running as %s).\nAdmin page: http://%s:%d/\n", service.Path(o), o.User, primaryIP(), portOf(o.Args))
+	fmt.Printf("Installed %s\nClatterbox will now start automatically (running as %s).\nAdmin page: http://%s:%d/\n", service.Path(o), o.User, primaryIP(), portOf(o.Args))
 	return nil
 }
 
@@ -335,7 +335,7 @@ func uninstall(args []string) error {
 	if err := service.Uninstall(o); err != nil {
 		return err
 	}
-	fmt.Println("Flipboard will no longer start automatically.")
+	fmt.Println("Clatterbox will no longer start automatically.")
 	return nil
 }
 

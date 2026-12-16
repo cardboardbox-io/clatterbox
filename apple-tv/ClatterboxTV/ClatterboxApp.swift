@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct FlipboardApp: App {
+struct ClatterboxApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 

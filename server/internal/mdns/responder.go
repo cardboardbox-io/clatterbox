@@ -26,9 +26,9 @@ const (
 // responder is a minimal mDNS responder for a single DNS-SD service.
 type responder struct {
 	svc      Service
-	service  string // "_flipboard._tcp.local."
-	instance string // "<Instance>._flipboard._tcp.local."
-	host     string // "flipboard-<id>.local."
+	service  string // "_clatterbox._tcp.local."
+	instance string // "<Instance>._clatterbox._tcp.local."
+	host     string // "clatterbox-<id>.local."
 	ips      func() []net.IP
 	conn     *net.UDPConn
 	pc       *ipv4.PacketConn
@@ -63,7 +63,7 @@ func newRecords(svc Service) *responder {
 		svc:      svc,
 		service:  ServiceType + ".local.",
 		instance: svc.Instance + "." + ServiceType + ".local.",
-		host:     "flipboard-" + id + ".local.",
+		host:     "clatterbox-" + id + ".local.",
 		ips:      localIPv4s,
 	}
 }

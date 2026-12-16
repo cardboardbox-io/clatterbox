@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-BRAND = os.path.join(ROOT, "FlipboardTV", "Assets.xcassets",
+BRAND = os.path.join(ROOT, "ClatterboxTV", "Assets.xcassets",
                      "App Icon & Top Shelf Image.brandassets")
 
 TILE = (34, 34, 34)

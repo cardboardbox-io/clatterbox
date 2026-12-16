@@ -1,4 +1,4 @@
-// Package mdns announces the Flipboard server on the local network with
+// Package mdns announces the Clatterbox server on the local network with
 // DNS-SD over multicast DNS (Bonjour), so Apple TVs find it automatically,
 // the same way Plex servers show up.
 //
@@ -18,12 +18,12 @@ import (
 	"time"
 )
 
-// ServiceType is the DNS-SD service type of Flipboard servers.
-const ServiceType = "_flipboard._tcp"
+// ServiceType is the DNS-SD service type of Clatterbox servers.
+const ServiceType = "_clatterbox._tcp"
 
 // Service describes what to advertise.
 type Service struct {
-	Instance string   // human-readable name, e.g. "Flipboard on Mac mini"
+	Instance string   // human-readable name, e.g. "Clatterbox on Mac mini"
 	Port     int      // TCP port of the HTTP/WebSocket server
 	TXT      []string // key=value pairs
 	HostID   string   // stable id used for the built-in responder's host name
