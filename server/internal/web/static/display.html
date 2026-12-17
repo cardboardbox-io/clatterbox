@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Clatterbox Display</title>
+  <link rel="stylesheet" href="/static/board.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+    body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+    #hint { position: fixed; bottom: 16px; left: 0; right: 0; text-align: center; color: #666; font-size: 13px; transition: opacity 1s; }
+    #offline { position: fixed; top: 16px; right: 16px; color: #f55; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+  <div id="board"></div>
+  <div id="hint">Click to enable sound · ← → change message · Space pause · F fullscreen · M mute</div>
+  <div id="offline">Reconnecting…</div>
+  <script type="module">
+    import { FlipBoard, FlipConnection } from '/static/board.js';
+    const holder = document.getElementById('board');
+    const board = new FlipBoard(holder, { sound: true });
+    board.muted = true; // browsers block autoplay until a click
+
+    const fit = () => {
+      if (!board.ev) return;
+      const { cols, rows } = board.ev;
+      // tile + gap per column, plus padding (~1.9 tiles) on each axis
+      const size = Math.min(window.innerWidth / (cols * 1.07 + 1.9), window.innerHeight / (rows * 1.07 + 1.1));
+      holder.style.setProperty('--tile-size', `${Math.floor(size * 0.96)}px`);
+    };
+    window.addEventListener('resize', fit);
+
+    const conn = new FlipConnection({
+      role: 'display',
+      name: new URLSearchParams(location.search).get('name') || 'Browser',
+      onWelcome: () => board.resetSeq(),
+      onShow: (ev) => { board.offset = conn.offset; board.show(ev); fit(); },
+      onConnection: (up) => { document.getElementById('offline').style.display = up ? 'none' : 'block'; },
+    });
+    setInterval(() => { board.offset = conn.offset; }, 1000);
+    setTimeout(() => (document.getElementById('hint').style.opacity = 0), 6000);
+
+    document.addEventListener('click', () => { board.muted = false; });
+    document.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'Enter') conn.command('next');
+      else if (k === 'ArrowLeft') conn.command('prev');
+      else if (k === ' ') { e.preventDefault(); conn.command('toggle'); }
+      else if (k === 'm' || k === 'M') board.muted = !board.muted;
+      else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    });
+  </script>
+</body>
+</html>

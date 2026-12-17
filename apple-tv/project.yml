@@ -1,0 +1,27 @@
+# Optional: regenerate Clatterbox.xcodeproj with XcodeGen (brew install xcodegen; xcodegen).
+# The checked-in project already works with Xcode 16 or newer.
+name: Clatterbox
+options:
+  bundleIdPrefix: io.cardboardbox
+  deploymentTarget:
+    tvOS: "17.0"
+targets:
+  Clatterbox:
+    type: application
+    platform: tvOS
+    sources:
+      - path: ClatterboxTV
+        excludes: ["Core/README.md"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.cardboardbox.clatterbox
+        INFOPLIST_FILE: Config/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Clatterbox
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "3"

@@ -1,0 +1,113 @@
+name: Screenshots
+
+# Retakes the App Store screenshots (tvOS simulator) and the web board's
+# screenshot.png, then commits them to the branch it ran on:
+#   apple-tv/store/en-US/screenshots/   (Apple TV, 1920x1080 or 4K)
+#   screenshot.png                      (web board, repo root)
+
+on:
+  workflow_dispatch:
+    inputs:
+      only_web:
+        description: Retake only the web board screenshot
+        type: boolean
+        default: false
+  push:
+    paths:
+      - .github/workflows/screenshots.yml
+      - apple-tv/scripts/screenshots.sh
+
+jobs:
+  tvos:
+    if: ${{ !inputs.only_web }}
+    # Two kinds of Mac so a busy pool doesn't block the run; either result is used.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+      - name: Take the Apple TV screenshots
+        run: apple-tv/scripts/screenshots.sh "$RUNNER_TEMP/shots/tvos"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots-tvos-${{ matrix.runner }}
+          path: ${{ runner.temp }}/shots/tvos
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Take the web board screenshot
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          mkdir -p "$RUNNER_TEMP/shots/web"
+          # The board keeps flipping, so take a few and keep the calmest one.
+          for t in 7000 9500 12000 14500 17000 19500 22000 24500; do
+            google-chrome --headless=new --no-sandbox --hide-scrollbars \
+              --window-size=1278,1010 --force-device-scale-factor=2 \
+              --virtual-time-budget=$t \
+              --screenshot="$RUNNER_TEMP/try-$t.png" \
+              http://127.0.0.1:8000/index.html
+          done
+          pip install --quiet pillow
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import glob, shutil, sys
+          from PIL import Image
+          def colorful(path):
+              im = Image.open(path).convert("HSV").crop((0, 780, 2556, 1500)).resize((640, 180))
+              return sum(1 for h, s, v in im.getdata() if s > 120 and v > 120)
+          tries = sorted(glob.glob(sys.argv[1] + "/try-*.png"), key=colorful)
+          print([(t, colorful(t)) for t in tries])
+          shutil.copy(tries[0], sys.argv[1] + "/shots/web/screenshot.png")
+          PY
+          ls -l "$RUNNER_TEMP/shots/web"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: screenshots-web
+          path: ${{ runner.temp }}/shots/web
+
+  commit:
+    needs: [tvos, web]
+    if: ${{ always() && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: screenshots-*
+          path: ${{ runner.temp }}/shots
+          merge-multiple: false
+      - name: Commit the screenshots to this branch
+        run: |
+          shots="$RUNNER_TEMP/shots"
+          ls -R "$shots" || true
+          web="$(find "$shots" -name screenshot.png | head -n 1)"
+          [ -n "$web" ] && cp "$web" screenshot.png
+          # Prefer the Apple silicon run, then the Intel one; skip a run that saved nothing.
+          for d in "$shots/screenshots-tvos-macos-15" "$shots/screenshots-tvos-macos-15-intel" "$shots"; do
+            if ls "$d"/[0-9]-*.png >/dev/null 2>&1; then
+              rm -rf apple-tv/store/en-US/screenshots
+              mkdir -p apple-tv/store/en-US/screenshots
+              cp "$d"/[0-9]-*.png apple-tv/store/en-US/screenshots/
+              [ -d "$d/1080p" ] && cp -R "$d/1080p" apple-tv/store/en-US/screenshots/
+              echo "Apple TV screenshots from $d"
+              break
+            fi
+          done
+          mkdir -p apple-tv/store/en-US/screenshots
+          git add -A screenshot.png apple-tv/store/en-US/screenshots
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Retake screenshots"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

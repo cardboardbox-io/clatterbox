@@ -1,12 +1,34 @@
-# FlipOff.
+# Clatterbox.
 
 **Turn any TV into a retro split-flap display.** The classic flip-board look, without the $3,500 hardware. And it's free.
 
-![FlipOff Screenshot](screenshot.png)
+![Clatterbox Screenshot](screenshot.png)
+
+## New: Apple TV app + home server
+
+Run Clatterbox on every TV in the house, all in sync, managed from one web page:
+
+- **[`server/`](server)**: `clatterboxd`, a small Go server for your Mac mini, in
+  the spirit of Plex Media Server. It holds the message playlist, keeps every
+  board flipping in lockstep, announces itself on your network over Bonjour,
+  starts at boot, and has a web admin page (`http://<mac>.local:3547/`).
+  Family members can text the board over iMessage, and Claude can paint a
+  picture from a description using the colored flaps. It can also show the
+  weather and stock prices.
+- **[`apple-tv/`](apple-tv)**: a SwiftUI tvOS app with the split-flap
+  animation and Siri Remote controls. It finds the server automatically.
+
+```bash
+cd server && make install      # on the Mac mini: build, install, start at boot
+open apple-tv/Clatterbox.xcodeproj # build and run on your Apple TV
+```
+
+Any browser can join as a synced display at `http://<mac>.local:3547/display`.
+See [server/README.md](server/README.md) and [apple-tv/README.md](apple-tv/README.md).
 
 ## What is this?
 
-FlipOff is a free, open-source web app that emulates a classic mechanical split-flap (flip-board) airport terminal display — the kind you'd see at train stations and airports. It runs full-screen in any browser, turning a TV or large monitor into a beautiful retro display.
+Clatterbox is a free, open-source web app that emulates a classic mechanical split-flap (flip-board) airport terminal display — the kind you'd see at train stations and airports. It runs full-screen in any browser, turning a TV or large monitor into a beautiful retro display.
 
 No accounts. No subscriptions. No $199 fee. Just open `index.html` and go.
 
@@ -54,7 +76,7 @@ The sound is a single recorded audio clip of a real split-flap transition, playe
 ## File Structure
 
 ```
-flipoff/
+clatterbox/
   index.html           — Single-page app
   css/
     reset.css          — CSS reset
@@ -84,3 +106,5 @@ Edit `js/constants.js` to change:
 ## License
 
 MIT — do whatever you want with it.
+
+Clatterbox started as a fork of [FlipOff](https://github.com/magnum6actual/flipoff), the open-source split-flap web app (MIT).

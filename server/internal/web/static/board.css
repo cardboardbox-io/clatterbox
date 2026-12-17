@@ -1,0 +1,61 @@
+.board {
+  --tile-gap: max(2px, calc(var(--tile-size) * 0.07));
+  position: relative;
+  background: #1A1A1A;
+  border-radius: calc(var(--tile-size) * 0.3);
+  padding: calc(var(--tile-size) * 0.55) calc(var(--tile-size) * 0.95);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: inline-block;
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols, 22), var(--tile-size));
+  grid-template-rows: repeat(var(--grid-rows, 5), var(--tile-size));
+  gap: var(--tile-gap);
+}
+.accent-bar {
+  position: absolute;
+  top: calc(var(--tile-size) * 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tile-size) * 0.06);
+}
+.accent-bar-left { left: calc(var(--tile-size) * 0.35); }
+.accent-bar-right { right: calc(var(--tile-size) * 0.35); }
+.accent-segment {
+  width: calc(var(--tile-size) * 0.25);
+  height: calc(var(--tile-size) * 0.25);
+  border-radius: 2px;
+  transition: background-color 0.5s ease;
+}
+.tile {
+  width: var(--tile-size);
+  height: var(--tile-size);
+  background: #111;
+  border-radius: 3px;
+  position: relative;
+}
+.tile-face {
+  position: absolute;
+  inset: 1px;
+  background: #222;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+.tile-face::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.tile-face span {
+  font: 700 calc(var(--tile-size) * 0.52) / 1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #fff;
+  letter-spacing: 0.5px;
+}

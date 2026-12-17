@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clatterbox Server</title>
+  <link rel="stylesheet" href="/static/board.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <header class="top">
+    <div class="logo">Clatterbox.</div>
+    <div class="server-name" id="server-name"></div>
+    <div class="spacer"></div>
+    <span class="pill" id="conn">Connecting…</span>
+    <a class="btn ghost" href="/display" target="_blank" rel="noopener">Open web display ↗</a>
+  </header>
+
+  <main>
+    <section class="card now">
+      <div class="preview-wrap"><div id="preview"></div></div>
+      <div class="controls">
+        <button class="btn" id="prev" title="Previous">◀︎ Prev</button>
+        <button class="btn primary" id="pause">Pause</button>
+        <button class="btn" id="next" title="Next">Next ▶︎</button>
+        <span class="label" id="label"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Show now</h2>
+      <p class="muted">Interrupts the playlist on every TV, then goes back to it.</p>
+      <div class="row">
+        <textarea id="now-text" rows="3" placeholder="DINNER IS READY"></textarea>
+        <div class="col">
+          <label>For <input type="number" id="now-seconds" min="1" max="86400" value="30"> s</label>
+          <button class="btn primary" id="now-send">Send to board</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="draw-card">
+      <div class="card-head">
+        <h2>Draw a picture</h2>
+        <span class="pill" id="ai-state"></span>
+      </div>
+      <p class="muted">Describe a picture and Claude paints it with the board's colored flaps. Each drawing is one call to the Anthropic API (a few cents at most).</p>
+      <div class="row">
+        <textarea id="draw-text" rows="2" maxlength="500" placeholder="a sunset over the ocean"></textarea>
+        <div class="col">
+          <button class="btn primary" id="draw-go">Draw</button>
+          <span class="muted" id="draw-status"></span>
+        </div>
+      </div>
+      <div id="draw-result" hidden>
+        <p><strong id="draw-title"></strong></p>
+        <div class="mini picture" id="draw-preview"></div>
+        <div class="controls">
+          <label>For <input type="number" id="draw-seconds" min="1" max="86400" value="60"> s</label>
+          <button class="btn primary" id="draw-show">Show now</button>
+          <button class="btn" id="draw-add">Add to playlist</button>
+        </div>
+      </div>
+      <details id="ai-key-box">
+        <summary>Anthropic API key</summary>
+        <p class="muted">clatterboxd uses, in order: a key saved here, <code>ANTHROPIC_API_KEY</code>, or a sign-in from <code>ant auth login</code> run as the user clatterboxd runs as. A saved key is stored in the server's data folder, readable only by that user, and never shown again.</p>
+        <div class="controls">
+          <input type="password" id="ai-key" placeholder="sk-ant-…" autocomplete="off" size="40">
+          <button class="btn primary" id="ai-key-save">Save key</button>
+          <button class="btn danger" id="ai-key-remove">Remove saved key</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Playlist</h2>
+        <span class="muted" id="dirty"></span>
+        <div class="spacer"></div>
+        <button class="btn" id="add">+ Add message</button>
+        <button class="btn primary" id="save" disabled>Save playlist</button>
+      </div>
+      <p class="muted">Line breaks are kept and long lines wrap. Live tokens: <code>{TIME}</code> <code>{TIME24}</code> <code>{DATE}</code> <code>{DAY}</code> <code>{YEAR}</code>. Hold is how long a message stays after it settles (blank = default).</p>
+      <ol id="messages"></ol>
+    </section>
+
+    <section class="card" id="feeds-card">
+      <div class="card-head">
+        <h2>Weather &amp; stocks</h2>
+        <div class="spacer"></div>
+        <button class="btn primary" id="save-feeds">Save</button>
+      </div>
+      <p class="muted">Add them to the playlist to show them in rotation, and/or interrupt the playlist every few minutes. They're refreshed in the background: weather every 10 minutes, stock prices every 5.</p>
+      <form id="feeds" class="grid-form" onsubmit="return false">
+        <h3 class="wide">Weather <span class="pill" id="wx-state"></span></h3>
+        <label class="wide">Location <input name="location" maxlength="100" placeholder="Oakland, CA · Paris, France · 37.80, -122.27"></label>
+        <label>Units <select name="units"><option value="imperial">°F, mph</option><option value="metric">°C, km/h</option></select></label>
+        <label>Also show every (min) <input name="wxEvery" type="number" min="0" max="1440" title="0 = only when it comes up in the playlist"></label>
+        <label>For (s) <input name="wxSeconds" type="number" min="1" max="3600"></label>
+        <p class="muted wide" id="wx-status"></p>
+        <div class="controls wide">
+          <button class="btn" id="wx-add" type="button">+ Add weather to playlist</button>
+          <button class="btn" id="wx-show" type="button">Show weather now</button>
+        </div>
+
+        <h3 class="wide">Stocks <span class="pill" id="st-state"></span></h3>
+        <label class="wide">Tickers, separated by spaces or commas <input name="symbols" placeholder="AAPL MSFT NVDA"></label>
+        <label>Also show every (min) <input name="stEvery" type="number" min="0" max="1440" title="0 = only when it comes up in the playlist"></label>
+        <label>For (s) <input name="stSeconds" type="number" min="1" max="3600"></label>
+        <p class="muted wide" id="st-status"></p>
+        <div class="controls wide">
+          <button class="btn" id="st-add" type="button">+ Add stocks to playlist</button>
+          <button class="btn" id="st-show" type="button">Show stocks now</button>
+        </div>
+        <details class="wide" id="st-key-box">
+          <summary>Finnhub API key</summary>
+          <p class="muted">Stock prices come from Finnhub. Get a free key at finnhub.io (sign up, then copy the key from the dashboard) and paste it here. It's stored in the server's data folder and never shown again. You can also set <code>FINNHUB_API_KEY</code> for the service.</p>
+          <div class="controls">
+            <input type="password" id="st-key" placeholder="Finnhub API key" autocomplete="off" size="30">
+            <button class="btn primary" id="st-key-save" type="button">Save key</button>
+            <button class="btn danger" id="st-key-remove" type="button">Remove saved key</button>
+          </div>
+        </details>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Settings</h2>
+        <div class="spacer"></div>
+        <button class="btn primary" id="save-settings">Save settings</button>
+      </div>
+      <form id="settings" class="grid-form" onsubmit="return false">
+        <label>Server name <input name="name" maxlength="63"></label>
+        <label>Columns <input name="cols" type="number" min="4" max="60"></label>
+        <label>Rows <input name="rows" type="number" min="1" max="20"></label>
+        <label>Default hold (s) <input name="defaultHold" type="number" min="1" max="86400"></label>
+        <label class="check"><input name="shuffle" type="checkbox"> Shuffle</label>
+        <label class="wide">Scramble colors <input name="scrambleColors" placeholder="#00AAFF, #00FFCC, …"></label>
+        <label class="wide">Accent colors <input name="accentColors" placeholder="#00FF7F, #FF4D00, …"></label>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>iMessage</h2>
+        <span class="pill" id="im-state"></span>
+        <div class="spacer"></div>
+        <button class="btn primary" id="save-imessage">Save iMessage</button>
+      </div>
+      <p class="muted">Text the Mac mini's iMessage account and the message goes on every board. Only the senders listed here can do this. Texting <code>next</code>, <code>prev</code>, <code>pause</code> or <code>resume</code> controls the playlist instead, <code>weather</code> or <code>stocks</code> shows those, and <code>draw</code> followed by a description (e.g. <code>draw a pumpkin</code>) paints a picture.</p>
+      <p class="warn" id="im-error"></p>
+      <form id="imessage" class="grid-form" onsubmit="return false">
+        <label class="check"><input name="enabled" type="checkbox"> Show iMessages on the board</label>
+        <label>Only texts starting with <input name="prefix" maxlength="32" placeholder="(any text)"></label>
+        <label>Keep on board for (s) <input name="seconds" type="number" min="0" max="86400" title="0 = until someone presses Next"></label>
+        <label class="wide">Allowed senders: phone numbers or Apple ID emails, one per line <textarea name="allowedSenders" rows="3" placeholder="+1 555 123 4567&#10;me@icloud.com"></textarea></label>
+      </form>
+      <p class="muted" id="im-last"></p>
+    </section>
+
+    <section class="card">
+      <h2>Connected displays</h2>
+      <table class="clients"><thead><tr><th>Name</th><th>Type</th><th>Address</th><th>Latency</th><th>Since</th></tr></thead><tbody id="clients"></tbody></table>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script type="module" src="/static/admin.js"></script>
+</body>
+</html>

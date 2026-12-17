@@ -1,0 +1,83 @@
+name: tvOS release
+
+# Uploads a signed build of the Apple TV app to App Store Connect (TestFlight).
+# Start it by pushing a tag like `tvos-v1.2.0`, or by hand from the Actions tab.
+#
+# Repository secrets (Settings › Secrets and variables › Actions):
+#   APPLE_TEAM_ID            10-character team ID
+#   ASC_KEY_ID               App Store Connect API key ID
+#   ASC_ISSUER_ID            App Store Connect issuer ID
+#   ASC_PRIVATE_KEY          contents of the AuthKey_XXXX.p8 file
+
+on:
+  push:
+    tags: ['tvos-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version (e.g. 1.2.0); blank keeps the project version'
+        required: false
+
+concurrency:
+  group: tvos-release
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apple-tv
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check secrets
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          missing=0
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Repository secret $v is not set (see apple-tv/README.md › App Store)"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Install API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Archive and upload to App Store Connect
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          # BUILD_NUMBER defaults to a UTC timestamp, so it always increases,
+          # including relative to uploads made from a Mac.
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then export VERSION="${GITHUB_REF_NAME#tvos-v}"; fi
+          if [ -n "$INPUT_VERSION" ]; then export VERSION="$INPUT_VERSION"; fi
+          scripts/release.sh upload
+
+      - name: Keep the archive (dSYMs for crash reports)
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: Clatterbox-xcarchive
+          path: apple-tv/build/Clatterbox.xcarchive
+          if-no-files-found: ignore
+
+      - name: Remove API key
+        if: always()
+        run: rm -rf ~/.appstoreconnect
